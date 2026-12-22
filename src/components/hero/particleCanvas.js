@@ -24,7 +24,7 @@ export function getParticles(title, width, height) {
   const lines = [...title.querySelectorAll('.hero-name-line')];
   return lines.map((line) => {
     const style = getComputedStyle(line);
-    const bounds = line.getBoundingClientRect();
+    const bounds = (line.querySelector('svg') ?? line).getBoundingClientRect();
     const top = Math.floor(bounds.top - titleBounds.top);
     const bottom = Math.min(height, Math.ceil(bounds.bottom - titleBounds.top));
     const fontSize = Number.parseFloat(style.fontSize);
@@ -34,10 +34,9 @@ export function getParticles(title, width, height) {
     context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     if ('letterSpacing' in context) context.letterSpacing = style.letterSpacing;
     const text = (line.querySelector("text") ?? line).textContent.trim();
-    const metrics = context.measureText(text);
     const baseline = top + fontSize * .66;
-    const x = style.textAlign === 'center' ? (width - metrics.width) / 2 : 0;
-    context.fillText(text, x, baseline);
+    context.fontKerning = 'none';
+    context.fillText(text, bounds.left - titleBounds.left, baseline);
 
     const { data } = context.getImageData(0, 0, width, height);
     const points = [];

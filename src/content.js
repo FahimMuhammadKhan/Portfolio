@@ -11,6 +11,7 @@ export const profile = {
   },
   email: '',
   links: [],
+  profession: 'Product & Interaction Designer',
   intro: ['Digital experiences', 'shaped with care.'],
   summary: 'An exploration of product design, interaction, and the systems behind everyday interfaces.',
   bio: [

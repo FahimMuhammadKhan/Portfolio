@@ -34,7 +34,7 @@ export function ParticleHeading({ name, motionEnabled }) {
 
   return (
     <h1 id="hero-title" className="hero-title" ref={titleRef}>
-      <span className="hero-lettering block">
+      <span className="hero-lettering">
         <InkText className="hero-name-line">{firstName}</InkText>
         {otherNames.length > 0 && <>{' '}<InkText className="hero-name-line">{otherNames.join(' ')}</InkText></>}
       </span>

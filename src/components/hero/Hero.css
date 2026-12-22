@@ -40,12 +40,12 @@
 .hero-video {
   object-fit: cover;
   opacity: .32;
+  filter: grayscale(1);
   transform: translateZ(0);
 }
 [data-theme="light"] .hero-video {
   opacity: .1;
   filter: invert(1) hue-rotate(180deg);
-
 }
 .light-trails {
   color: var(--accent);
@@ -80,7 +80,7 @@
   padding-inline: min(2.4vw, 38px);
 }
 .hero-copy { container-type: inline-size; }
-.hero-kicker, .scroll-link {
+.hero-kicker, .hero-profession, .scroll-link {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -90,7 +90,8 @@
   font-weight: 550;
   letter-spacing: .17em;
 }
-.hero-kicker::before {
+.hero-profession { display: none; }
+.hero-kicker::before, .hero-profession::before, .hero-profession::after {
   content: '';
   width: clamp(32px, 3.2vw, 60px);
   height: 1px;
@@ -108,6 +109,7 @@
   display: block;
   white-space: nowrap;
 }
+.hero-lettering { display: block; }
 .hero-name-line:first-child { font-size: 1.36em; }
 .hero-name-line:nth-child(2) { color: var(--accent); }
 [data-theme="light"] .hero-name-line:nth-child(2) { color: var(--ink); }
@@ -209,23 +211,53 @@
   .hero-actions { gap: 10px; }
   .hero-actions a { padding-inline: 18px; }
 }
-@media (max-width: 760px) {
-  .hero { padding-block: 42px 80px; }
-  .hero-inner { grid-template-columns: 1fr; justify-items: center; gap: 34px; padding-inline: 0; }
-  .hero-copy { width: min(100%, 500px); text-align: center; }
-  .hero-kicker { justify-content: center; gap: 10px; font-size: clamp(9px, 2.4vw, 12px); }
-  .hero-kicker::after { content: ''; width: 32px; height: 1px; background: currentColor; }
-  .hero-title { margin: 16px auto 32px; }
-  .hero-name-line svg { margin: auto; }
-  .hero-summary { margin-inline: auto; font-size: 15px; text-wrap: pretty; }
-  .hero-actions { justify-content: center; }
-  .hero-portrait { width: min(90%, 365px); }
-  .hero-video { object-position: 69% center; opacity: .25; }
+
+/* Keep a single signature and portrait when the phone layout changes order. */
+@media (max-width: 760px), (max-width: 960px) and (max-height: 500px) {
+  .hero { padding-block: clamp(42px, 7svh, 84px) clamp(66px, 9svh, 104px); }
+  .hero-inner {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding-inline: 0;
+  }
+  .hero-copy { display: contents; container-type: normal; }
+  .hero-kicker, .hero-statement, .hero-summary { display: none; }
+  .hero-title { margin: 0 auto clamp(12px, 2svh, 24px); font-size: min(16.1cqw, 9svh, 82px); }
+  .hero-lettering { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .hero-name-line:first-child { font-size: 1.3em; }
+  .hero-name-line:nth-child(2) { color: var(--ink); }
+  .hero-portrait {
+    width: min(88%, 39svh, 380px);
+    mask-image: linear-gradient(180deg, black 68%, #000b 80%, #0002 92%, transparent 98%);
+  }
+  .hero-profession, .hero-actions { order: 1; justify-content: center; }
+  .hero-profession {
+    display: flex;
+    margin-top: clamp(8px, 1.4svh, 20px);
+    gap: 10px;
+    font-size: clamp(10px, 2.8vw, 13px);
+    letter-spacing: .13em;
+  }
+  .hero-profession::before, .hero-profession::after { width: clamp(14px, 6vw, 32px); }
+  .hero-actions { margin-top: clamp(14px, 2.3svh, 24px); gap: 9px; }
+  .hero-actions a { min-height: 44px; font-size: 13px; padding: 9px clamp(10px, 4vw, 17px); gap: 8px; }
+  .hero-actions svg { width: 16px; height: 16px; }
+  .hero-video { object-position: 69% center; }
   .light-trails { height: 70%; top: auto; bottom: 0; }
   .scroll-link { bottom: 26px; font-size: 10px; }
-  .hero-motion-toggle.glass-icon { bottom: 16px; }
+  .hero-motion-toggle.glass-icon { left: var(--gutter); right: auto; bottom: 16px; }
 }
-@media (max-width: 380px) {
-  .hero-actions a { padding-inline: 12px; font-size: 13px; }
-  .hero-actions { gap: 8px; }
+@media (max-width: 760px) and (max-height: 670px) {
+  .hero { padding-block: 48px 78px; }
+  .hero-title { font-size: min(16cqw, 8svh); }
+  .hero-portrait { width: min(80%, 32svh); }
+}
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .hero-title { font-size: min(10cqw, 14svh); }
+  .hero-lettering { flex-direction: row; gap: .22em; }
+  .hero-name-line:first-child { font-size: inherit; }
+  .hero-portrait { width: 44svh; }
 }

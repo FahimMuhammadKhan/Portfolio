@@ -2,10 +2,9 @@ import { useLayoutEffect } from 'react';
 
 export function useScrollReveals() {
   useLayoutEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
-
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    const elements = document.querySelectorAll('[data-reveal]');
+    const mobile = window.matchMedia('(max-width: 760px), (max-width: 960px) and (max-height: 500px)');
+    let elements = [];
     let observer;
 
     function stop() {
@@ -16,25 +15,39 @@ export function useScrollReveals() {
 
     function update() {
       stop();
-      if (!motion.matches) return;
+      const grouped = mobile.matches;
+      document.documentElement.toggleAttribute('data-grouped-reveals', grouped);
+      if (!motion.matches || !('IntersectionObserver' in window)) return;
 
+      elements = document.querySelectorAll(grouped ? '.hero-inner, .ink-section, .skill-string' : '[data-reveal]');
       observer = new IntersectionObserver((entries, currentObserver) => {
         if (observer !== currentObserver) return;
         for (const { target, isIntersecting } of entries) {
+          // Mobile content starts readable and stays visible on the return trip.
+          if (grouped) {
+            if (isIntersecting) {
+              target.dataset.revealState = 'group';
+              currentObserver.unobserve(target);
+            }
+            continue;
+          }
           target.dataset.revealState = isIntersecting ? 'visible' : 'waiting';
         }
       });
 
       for (const element of elements) {
-        element.dataset.revealState = 'waiting';
+        if (!grouped) element.dataset.revealState = 'waiting';
         observer.observe(element);
       }
     }
 
     update();
     motion.addEventListener('change', update);
+    mobile.addEventListener('change', update);
     return () => {
       motion.removeEventListener('change', update);
+      mobile.removeEventListener('change', update);
+      document.documentElement.removeAttribute('data-grouped-reveals');
       stop();
     };
   }, []);

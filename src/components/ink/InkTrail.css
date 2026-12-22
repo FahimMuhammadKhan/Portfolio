@@ -20,9 +20,11 @@
 }
 .ink-word svg { display: block; overflow: visible; }
 .ink-word svg:not([data-ink="drawing"]) text { mask: none; }
-.ink-word svg[data-ink="waiting"] text { opacity: 0; }
+/* The mask keeps the same readable base ink as the pen begins tracing. */
+[data-grouped-reveals] .ink-word { --base-ink: .68; }
+.ink-word svg[data-ink="waiting"] text, .ink-base { opacity: var(--base-ink, 0); }
 .pen {
-  --width: clamp(125px, 18vw, 280px);
+  --width: clamp(168px, min(18vw, 29svh), 280px);
   width: var(--width);
   position: absolute;
   left: calc(var(--width) * -5 / 374);
@@ -30,6 +32,17 @@
   transform-origin: calc(100% * 5 / 374) 50%;
   filter: drop-shadow(0 1px 1px #00181970) drop-shadow(3px 9px 7px #02141460);
   will-change: transform;
+}
+[data-theme="dark"] .pen {
+  filter: drop-shadow(0 0 1px #ffffff80) drop-shadow(3px 8px 6px #000b);
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .pen {
+    --width: clamp(140px, 39vw, 172px);
+    filter: drop-shadow(1px 3px 3px #0005);
+  }
+  .ink-lines { opacity: .95; }
+  .ink-section.glass { backdrop-filter: blur(5px); }
 }
 .ink-section {
   position: relative;
@@ -105,6 +118,13 @@ summary svg { color: var(--accent); }
   scale: 1;
   opacity: 1;
   animation: swing calc(2s + var(--index) * .25s) ease-in-out infinite alternate;
+}
+[data-grouped-reveals] .project-pop,
+[data-grouped-reveals] .skill-string span {
+  opacity: 1;
+  scale: 1;
+  transform: none;
+  transition: none;
 }
 .skill-string span::before {
   content: '';
@@ -223,4 +243,11 @@ summary svg { color: var(--accent); }
 }
 @media (max-width: 380px) {
   .contact-bottom { flex-wrap: wrap; }
+}
+@media (min-width: 500px) and (max-height: 500px) and (orientation: landscape) {
+  .feature-layout.ink-section { align-items: start; }
+  .contact .ink-section { min-height: 0; row-gap: 18px; grid-template-columns: 1fr auto; }
+  .contact-main { padding-block: 8px; }
+  .contact .section-title { font-size: 56px; }
+  .wax { width: 120px; }
 }

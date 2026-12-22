@@ -29,12 +29,11 @@ export function Hero() {
       <HeroBackground motionEnabled={motionEnabled} />
       <div className="hero-inner shell">
         <div className="hero-copy" data-reveal="">
-          <p className="hero-kicker" data-reveal-item="">
-            Product design &amp; interaction
-          </p>
+          <p className="hero-kicker" data-reveal-item="">Product design &amp; interaction</p>
           <ParticleHeading name={profile.name} motionEnabled={motionEnabled} />
           <p className="hero-statement" data-reveal-item="">{profile.intro.join(' ')}</p>
           <p className="hero-summary" data-reveal-item="">{profile.summary}</p>
+          <p className="hero-profession">{profile.profession}</p>
           <div className="hero-actions" data-reveal-item="">
             <a href="#work" className="glass-action primary">
               Selected work <ArrowDown size={18} aria-hidden="true" />

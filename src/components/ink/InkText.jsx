@@ -58,6 +58,7 @@ export function InkText({ children, className = '' }) {
         <defs>
           <mask id={mask} maskUnits="userSpaceOnUse" x="-25" y="-90" width={width + 85} height="140"
             fill="none" stroke="white" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
+            <rect className="ink-base" x="-25" y="-90" width={width + 85} height="140" fill="white" stroke="none" />
             {strokes}
           </mask>
         </defs>

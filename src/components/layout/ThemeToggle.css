@@ -44,7 +44,7 @@
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: #91e4c6;
+  background: var(--surface-active);
   animation-duration: .55s;
 }
 .theme-wash.receding { animation: wash-out .32s both; }

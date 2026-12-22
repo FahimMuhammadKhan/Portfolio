@@ -57,8 +57,8 @@ export function ContactStrips() {
             <a key={label} className="contact-strip" style={{ '--order': index }}
               href={url || '#contact'} aria-label={url ? label : `${label} · Contact section`}
               onClick={() => setOpen(false)}>
-              <span>{label}</span>
               <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+              <span>{label}</span>
             </a>
           );
         })}

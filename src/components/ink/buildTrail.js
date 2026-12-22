@@ -38,12 +38,10 @@ export function buildTrail(container) {
   const cards = [];
   const charms = [];
   const height = innerHeight;
-  const finish = document.documentElement.scrollHeight - height;
+  const pageHeight = document.documentElement.scrollHeight;
+  const finish = pageHeight - height;
+  const width = document.documentElement.clientWidth;
   const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  // The icon-only strip is square. On touch screens it collapses into a bottom shortcut.
-  const stripWidth = document.querySelector('.strip-trigger').offsetWidth
-    ? 0
-    : document.querySelector('.contact-strip').offsetHeight;
   const seal = document.querySelector('.wax');
   const stamp = bounds(seal);
   let last;
@@ -58,7 +56,7 @@ export function buildTrail(container) {
 
   function lift(from, to) {
     return {
-      length: Math.hypot(to.x - from.x, to.y - from.y) * .3,
+      length: Math.hypot(to.x - from.x, to.y - from.y) * .66,
       at: t => point(mix(from.x, to.x, t), mix(from.y, to.y, t) - 5 * Math.sin(t * Math.PI)),
     };
   }
@@ -105,33 +103,37 @@ export function buildTrail(container) {
     if (!svg) return;
     const word = measureWord(svg);
     const box = bounds(panel);
-    const margin = mix(stripWidth, box.left, .49);
+    const margin = Math.max(11, box.left * .55);
     const joins = { F: .21, G: .09, W: .04, P: .1, A: -.055, L: .02 };
     const initial = svg.querySelector('text').textContent[0];
     const entry = point(word.left + (joins[initial] ?? 0) * word.em, word.baseline - word.em * .065);
     // By the navigation landing position the shaft should be clear of the title.
-    const written = Math.min(entry.y - height * .45, box.top - header - height * .17, finish - height * .22);
-    const arrival = Math.max(time + 1, Math.min(entry.y - height * .78, written - height * .18));
-    const isContact = panel.closest('#contact');
+    const written = Math.min(entry.y - height * .45, box.top - header - height * .1, finish - height * .21);
+    const arrival = Math.max(time + 1, Math.min(entry.y - height * .78, written - height * .23));
+    // Tie the turns to their actual page coordinates. A fixed fraction of
+    // the gap lets long cards push the pen below a short landscape viewport.
+    const approach = Math.max(mix(time, arrival, .45), Math.min(arrival - 32, box.top - height * .76));
     const visual = panel.querySelector('.project-pop');
     if (visual) cards.push({ visual, start: arrival, exit: box.bottom - height * .32 });
 
     if (index === 0) {
-      // Drop through the empty column beside the copy, then loop below the hero.
-      const mobile = innerWidth <= 760;
-      const lane = mobile ? innerWidth - margin : x + (innerWidth - x) * .09;
-      const loop = mobile ? lane - 64 : Math.max(lane, innerWidth * .68);
+      // Keep the curve beside the portrait and the controls underneath it.
+      const stacked = width <= 760 && height > 500;
+      const lane = stacked ? width - Math.max(20, margin) : x + (width - x) * .09;
+      const loop = stacked ? lane - 64 : Math.max(lane, width * .68);
       const turn = hero.bottom + 18;
       line(` C${lane} ${y} ${lane} ${y + 40} ${lane} ${(y + turn) / 2}`, arrival * .34);
-      line(` C${loop + 95} ${turn + 60} ${loop - 160} ${turn - 35} ${loop - 46} ${turn - 32}
+      line(` C${Math.min(lane, loop + 95)} ${turn + 60} ${loop - 160} ${turn - 35} ${loop - 46} ${turn - 32}
         S${loop - 18} ${turn + 70} ${loop * .57} ${turn + 44}
-        S${margin} ${turn + 6} ${margin} ${box.top}`, arrival * .8);
+        S${margin} ${turn + 6} ${margin} ${box.top}`, approach);
     } else if (panel.id === 'playground') {
       const rope = bounds(document.querySelector('.skill-string'));
       const start = time;
       const gap = arrival - start;
       const mid = rope.top + 22;
       const items = document.querySelectorAll('.skill-string span');
+      const first = Math.max(start + gap * .42, mid + 10 - height * .76);
+      const crossing = Math.min(gap * .23, height * .24, (approach - first) * .5);
       items.forEach((tab, i) => {
         const u = (i + .5) / items.length;
         const px = rope.left + u * rope.width;
@@ -140,30 +142,31 @@ export function buildTrail(container) {
         tab.style.top = (py - rope.top) + 'px';
         const d = i === 0 ? ` C${margin} ${mid} ${margin} ${mid} ${px} ${py}`
           : ` C${mix(last.x, px, .45)} ${last.y} ${mix(last.x, px, .55)} ${py} ${px} ${py}`;
-        line(d, start + gap * (.41 + u * .26));
+        line(d, first + crossing * i / Math.max(items.length - 1, 1));
         charms.push({ tab, at: time });
       });
-      line(` C${innerWidth - margin} ${last.y} ${innerWidth - margin} ${box.top - 24} ${innerWidth * .72} ${box.top - 30}
-        S${margin} ${box.top - 78} ${margin} ${box.top}`, start + gap * .91);
+      line(` C${width - margin} ${last.y} ${width - margin} ${box.top - 24} ${width * .72} ${box.top - 30}
+        S${margin} ${box.top - 78} ${margin} ${box.top}`, approach);
     } else {
       const turn = box.top - 68;
       const loop = Math.min(170, box.width * .28);
-      const bob = (margin - stripWidth) * .7;
-      line(` C${margin - bob} ${mix(last.y, turn, .35)} ${margin + bob} ${turn - 110} ${margin} ${turn - 24}
-        C${margin - 12} ${turn + 48} ${margin + loop} ${turn + 26} ${margin + loop} ${turn - 12}
-        S${margin} ${turn - 32} ${margin} ${box.top}`, mix(time, arrival, .79));
+      const bob = margin * .58;
+      const startLoop = Math.max(mix(time, approach, .45), approach - 100);
+      line(` C${margin - bob} ${mix(last.y, turn, .35)} ${margin + bob} ${turn - 110} ${margin} ${turn - 24}`, startLoop);
+      line(` C${margin - 12} ${turn + 48} ${margin + loop} ${turn + 26} ${margin + loop} ${turn - 12}
+        S${margin} ${turn - 32} ${margin} ${box.top}`, approach);
     }
     line(` C${margin} ${entry.y} ${margin + 16} ${entry.y + 10} ${coords(entry)}`, arrival);
     write(word, written);
 
     const right = word.left + word.width;
     const base = word.underline;
-    if (isContact) {
+    if (panel.id === 'contact') {
       const cx = stamp.left + stamp.width / 2;
       const cy = stamp.top + stamp.height / 2;
       const radius = seal.offsetWidth * .42;
       const outside = box.left + box.width - 20;
-      const tail = innerWidth <= 700
+      const tail = stamp.left < right
         ? ` C${outside} ${base + 7} ${outside} ${base + 7} ${outside} ${(base + cy) / 2}
             S${cx + radius + 40} ${cy} ${cx + radius} ${cy}`
         : ` C${right + 55} ${base + 37} ${cx - radius - 65} ${cy - 16} ${cx - radius} ${cy}`;
@@ -176,9 +179,35 @@ export function buildTrail(container) {
     }
   });
 
+  function sample(position) {
+    const step = steps.find(s => s.end >= position) ?? steps.at(-1);
+    return step.at(clamp((position - step.start) / (step.end - step.start)));
+  }
+
+  // Sample the grip across stroke boundaries. Only the tilt is averaged, so
+  // the nib still meets the exact dash endpoint on every frame in either direction.
+  function pose(position) {
+    const distance = position < 0 ? position * 1200 : position;
+    const nearby = d => sample(d < 0 ? d / 1200 : d);
+    const before = nearby(distance - 18);
+    const after = nearby(distance + 18);
+    const dx = after.x - before.x;
+    const dy = after.y - before.y;
+    const length = Math.max(30, Math.hypot(dx, dy));
+    return { ...sample(position), dx: dx / length, dy: dy / length };
+  }
+
   return {
-    stripWidth,
+    width,
     seek(position, scroll) {
+      // The mobile address bar can change the scroll limit without moving any
+      // content. Adapt just the last stretch so the seal still lands at the end.
+      const limit = pageHeight - innerHeight;
+      const tail = Math.min(height * .65, finish);
+      if (limit !== finish && position > finish - tail) {
+        position = finish - tail + (position - finish + tail) * tail / Math.max(1, limit - finish + tail);
+      }
+      const tip = position < time ? pose(position) : null;
       for (const step of steps) {
         if (!step.path) continue;
         const value = clamp((position - step.start) / (step.end - step.start));
@@ -196,13 +225,7 @@ export function buildTrail(container) {
       }
       for (const { tab, at } of charms) tab.classList.toggle('attached', position >= at);
       seal.classList.toggle('sealed', position >= time);
-      if (position >= time) return null;
-      const active = steps.find(step => step.end + 1e-7 >= position);
-      const t = clamp((position - active.start) / (active.end - active.start));
-      const delta = Math.min(1, 7 / active.length);
-      const before = active.at(clamp(t - delta));
-      const after = active.at(clamp(t + delta));
-      return { ...active.at(t), dx: after.x - before.x, dy: after.y - before.y };
+      return tip;
     },
   };
 }

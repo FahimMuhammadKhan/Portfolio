@@ -6,10 +6,9 @@ import { profile } from '../../content.js';
 export function SiteFooter() {
   return (
     <footer
-      id="contact"
       className="contact [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[7px] [&_a:hover]:underline [&_a:hover]:underline-offset-4"
     >
-      <div className="shell glass ink-section">
+      <div id="contact" className="shell glass ink-section">
         <div className="contact-main" data-reveal="">
           <h2 className="section-title"><InkText>Let’s talk.</InkText></h2>
           {profile.email ? (
