@@ -1,0 +1,53 @@
+.portfolio-cursor { display: none; }
+
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portfolio-cursor:not([data-mode="hidden"]) { display: grid; }
+  .portfolio-cursor {
+    --cursor-size: 48px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    place-items: center;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+  .cursor-disc {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    overflow: hidden;
+    border-radius: 50%;
+    background: white;
+    color: #f6f5f1;
+    transition: width .36s var(--ease), height .36s var(--ease), background-color .2s;
+  }
+  .portfolio-cursor:is([data-mode="link"], [data-mode="label"]) {
+    --cursor-size: 96px;
+  }
+  .portfolio-cursor[data-mode="label"] { mix-blend-mode: normal; }
+  .portfolio-cursor[data-mode="label"] .cursor-disc {
+    background: var(--accent); color: var(--paper);
+  }
+  .cursor-label {
+    opacity: 0;
+    transform: translateY(8px);
+    font-size: 11px;
+    letter-spacing: .09em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: opacity .15s, transform .22s var(--ease);
+  }
+  .portfolio-cursor[data-mode="label"] .cursor-label {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: .08s;
+  }
+  body:has(.portfolio-cursor:not([data-mode="hidden"])),
+  body:has(.portfolio-cursor:not([data-mode="hidden"])) :is(a[href], button:enabled, summary) { cursor: none; }
+}

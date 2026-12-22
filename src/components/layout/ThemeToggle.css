@@ -1,0 +1,51 @@
+.theme-toggle { color: var(--accent); }
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  transition: transform .7s var(--ease), opacity .34s;
+}
+.theme-toggle .day-icon { transform: rotate(0); }
+.theme-toggle:hover .day-icon { transform: rotate(90deg); }
+.theme-toggle .night-icon,
+[data-theme="light"] .theme-toggle .day-icon { transform: rotate(-150deg) scale(.1); opacity: 0; }
+[data-theme="light"] .theme-toggle .night-icon { transform: none; opacity: 1; }
+[data-theme="light"] .theme-toggle:hover .night-icon { transform: rotate(-24deg); }
+
+@property --wave-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The narrow, partly transparent bands let the old theme break through the crest. */
+::view-transition-new(root), .theme-wash {
+  mask-image: radial-gradient(circle at var(--wave-origin),
+    #000 calc(var(--wave-radius) - 96px),
+    #000c calc(var(--wave-radius) - 74px),
+    #000 calc(var(--wave-radius) - 62px),
+    #000 calc(var(--wave-radius) - 40px),
+    #0005 calc(var(--wave-radius) - 22px),
+    #000c calc(var(--wave-radius) - 10px),
+    transparent var(--wave-radius),
+    #0005 calc(var(--wave-radius) + 10px),
+    transparent calc(var(--wave-radius) + 24px));
+  animation: theme-wave 1s cubic-bezier(.36,.06,.23,1) both;
+}
+@keyframes theme-wave {
+  from { --wave-radius: -24px; }
+  to { --wave-radius: var(--wave-end); }
+}
+
+.theme-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #91e4c6;
+  animation-duration: .55s;
+}
+.theme-wash.receding { animation: wash-out .32s both; }
+@keyframes wash-out { to { opacity: 0; } }

@@ -1,0 +1,112 @@
+.contact-strips {
+  position: fixed;
+  z-index: 8;
+  top: calc(50% + var(--header-height) / 4);
+  left: 0;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.strip-list {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.contact-strip, .strip-trigger {
+  pointer-events: auto;
+  height: var(--strip-width);
+  color: var(--accent);
+  background: linear-gradient(120deg, var(--tint), var(--highlight)), var(--header-bg);
+  backdrop-filter: blur(15px) saturate(150%);
+  border: 1px solid var(--edge);
+  border-left: none;
+  border-radius: 0 15px 15px 0;
+  box-shadow: inset 0 1px 1px var(--highlight), 0 5px 18px var(--shadow);
+}
+.contact-strip {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr calc(var(--strip-width) - 1px);
+  min-width: 156px;
+  padding-left: 24px;
+  overflow: hidden;
+  translate: calc(var(--strip-width) - 100%) 0;
+  transition: translate .5s var(--ease), color .28s, background-color .3s, box-shadow .3s;
+  animation: strip-arrive .65s calc(.32s + var(--order) * .09s) var(--ease) backwards;
+}
+.contact-strip span {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  padding-right: 10px;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: transform .4s var(--ease), opacity .22s;
+}
+.contact-strip svg { justify-self: center; transition: transform .55s var(--ease); }
+.contact-strip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 27%, #fff6, transparent 72%);
+  transform: translateX(-110%);
+  transition: transform .7s var(--ease);
+}
+.strip-trigger { display: none; }
+.contact-strip:is(:hover, :focus-visible) {
+  translate: -8px 0;
+  color: var(--deep);
+  background-color: var(--mint);
+  box-shadow: inset 0 1px 1px #ffffffe0, 0 4px 26px var(--halo);
+  transition-timing-function: cubic-bezier(.2, 1.22, .36, 1), ease, ease, ease;
+}
+.contact-strip:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: .08s;
+}
+.contact-strip:is(:hover, :focus-visible) svg { transform: rotate(-9deg) scale(1.12); }
+.contact-strip:is(:hover, :focus-visible)::after { transform: translateX(110%); }
+@keyframes strip-arrive { from { transform: translateX(calc(-1 * var(--strip-width))); opacity: 0; } }
+
+@media (min-width: 761px) and (hover: hover) and (min-height: 421px) {
+  .work.shell, .lab.shell, .about.shell, .contact .shell {
+    --gutter: clamp(78px, 7vw, 112px);
+  }
+}
+
+@media (max-width: 760px), (hover: none), (max-height: 420px) {
+  .contact-strips {
+    --strip-width: 44px;
+    top: auto;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    translate: none;
+  }
+  .strip-trigger {
+    display: grid;
+    place-items: center;
+    width: var(--strip-width);
+    padding: 0;
+    background-color: var(--menu);
+  }
+  .strip-list {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    max-height: calc(100dvh - var(--header-height) - 92px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    visibility: hidden;
+    transition: visibility 0s .38s;
+  }
+  .contact-strip {
+    translate: -100% 0;
+    background-color: var(--menu);
+    animation: none;
+    transition-delay: calc(var(--order) * 40ms);
+  }
+  .strip-trigger[aria-expanded="true"] + .strip-list { visibility: visible; transition-delay: 0s; }
+  .strip-trigger[aria-expanded="true"] + .strip-list .contact-strip { translate: -8px 0; }
+  .contact-strip span { opacity: 1; transform: none; }
+  .contact-strip:focus-visible { outline-offset: -3px; }
+}
