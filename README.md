@@ -13,7 +13,7 @@ Run `npm run build` to create **dist/index.html**. Open that file directly or ho
 
 - Edit `src/content.js` for the profile, case studies, studies, credentials, and contact details. The current projects are concepts. The email field enables the contact link. Add social links as `{ label, url }` and credential entries as `{ label, href }`, where `href` is optional.
 - The right-side contact strips use the profile email and links. On touchscreens, tap the envelope to expand them. With no addresses configured, the preview icons lead to the Contact section. Use labels such as `LinkedIn`, `GitHub`, `Instagram`, `WhatsApp`, or `Phone` to display their matching icons.
-- The portrait is a placeholder. Replace `public/images/hero-portrait.webp` or change its import in `src/content.js`. Remove the image-specific `mask` field and its import when replacing this photo, update the alt text, and remove the placeholder caption. Media in `public` is imported directly so Vite can embed it.
+- The hero uses a transparent 896 × 1024 WebP at `public/images/hero-portrait.webp`. The photo and hover particles share the theme filters and fade in `src/components/hero/Hero.css`. When changing the image, update the alt text in `src/content.js` and the dimensions in `ParticlePortrait.jsx`.
 - Shared colors, glass treatments, and motion preferences live in `src/styles.css`. The first paint uses the theme saved in browser storage when available.
 
 ## Animation

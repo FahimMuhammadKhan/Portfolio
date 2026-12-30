@@ -15,7 +15,7 @@ export function FormaVisual() {
       <div className="phone phone--back">
         <div className="phone-top"><b>9:41</b><span>● ◒</span></div>
         <div className="phone-brand">Activity <span>•••</span></div>
-        <small>Spending this month</small>
+        <small>Spending this month</small >
         <strong className="spending">$1,284.60</strong>
         <div className="chart">{[46, 65, 39, 79, 57, 88, 66].map((height) => <i key={height} style={{ '--h': height + '%' }} />)}</div>
         <b className="mock-heading">By category</b>

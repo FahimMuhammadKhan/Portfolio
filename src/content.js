@@ -1,13 +1,10 @@
 import portrait from '../public/images/hero-portrait.webp';
-import portraitMask from './components/hero/portrait-mask.svg';
 
 export const profile = {
   name: 'Fahim Muhammad Khan',
   portrait: {
     path: portrait,
-    mask: portraitMask,
-    alt: 'A studio portrait of a fictional person',
-    caption: 'Placeholder portrait',
+    alt: 'Fahim Muhammad Khan smiling in a light gray suit',
   },
   email: '',
   links: [],

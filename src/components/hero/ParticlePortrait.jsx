@@ -14,13 +14,9 @@ function samplePortrait(image, width, height) {
   const context = sample.getContext('2d', { willReadFrequently: true });
   if (!context) return [];
 
-  // Match the image's object-cover crop so the dots align with the photo.
-  const [positionX, positionY] = getComputedStyle(image).objectPosition.split(' ').map(parseFloat);
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-  const imageWidth = image.naturalWidth * scale;
-  const imageHeight = image.naturalHeight * scale;
-  context.scale(columns / width, rows / height);
-  context.drawImage(image, (width - imageWidth) * positionX / 100, (height - imageHeight) * positionY / 100, imageWidth, imageHeight);
+  // The transparent photo sets the frame's size, so no crop is needed.
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, columns, rows);
 
   let pixels;
   try {
@@ -83,24 +79,18 @@ export function ParticlePortrait({ portrait, motionEnabled }) {
 
   return (
     <figure className="hero-portrait">
-      <div
-        ref={frameRef}
-        className="portrait-frame"
-        data-cutout={portrait.mask ? true : undefined}
-        style={portrait.mask ? { maskImage: `url("${portrait.mask}")` } : undefined}
-      >
+      <div ref={frameRef} className="portrait-frame">
         <canvas ref={canvasRef} className="portrait-dots" aria-hidden="true" />
         <img
           ref={imageRef}
           className="portrait-photo"
           src={portrait.path}
           alt={portrait.alt}
-          width="850"
-          height="1062"
+          width="896"
+          height="1024"
           fetchPriority="high"
         />
       </div>
-      {portrait.caption && <figcaption className="sr-only">{portrait.caption}</figcaption>}
     </figure>
   );
 }
